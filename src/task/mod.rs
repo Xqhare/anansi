@@ -124,6 +124,7 @@ impl Task {
     }
 
     /// Creates a new empty task with the given id.
+    #[must_use]
     pub fn new_empty(id: usize) -> Task {
         Task {
             id,
@@ -131,19 +132,21 @@ impl Task {
             priority: None,
             completion_date: Date::default(),
             inception_date: Date::default(),
-            text: "".to_string(),
+            text: String::new(),
             context_tags: vec![],
             project_tags: vec![],
             special_tags: BTreeMap::new(),
-            original_text: "".to_string(),
+            original_text: String::new(),
         }
     }
 
     /// Returns the id of the task.
+    #[must_use]
     pub fn id(&self) -> usize {
         self.id
     }
     /// Updates the id of the task and returns the updated task.
+    #[must_use]
     pub fn with_id(mut self, id: usize) -> Task {
         self.id = id;
         self
@@ -175,7 +178,7 @@ impl std::fmt::Display for Task {
             string.push(' ');
         }
         string.push_str(&self.text);
-        write!(f, "{}", string)
+        write!(f, "{string}")
     }
 }
 

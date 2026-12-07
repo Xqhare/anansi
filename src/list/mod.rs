@@ -1,7 +1,7 @@
 mod builder;
 mod test;
 
-use std::{collections::BTreeMap, ops::Deref, path::PathBuf};
+use std::{collections::BTreeMap, path::PathBuf};
 
 use builder::{build_default_list, deserialise_list, serialise_list};
 
@@ -30,16 +30,19 @@ impl From<Vec<Task>> for List {
 
 impl List {
     /// Checks if a task with the given id exists in the list.
+    #[must_use]
     pub fn is_id_used(&self, id: TaskID) -> bool {
         self.tasks.contains_key(&id)
     }
 
     /// Returns the next available id.
+    #[must_use]
     pub fn max_id(&self) -> TaskID {
         self.max_id.unwrap_or(0) + 1
     }
 
     /// Returns the path to the list file.
+    #[must_use]
     pub fn get_path(&self) -> &PathBuf {
         &self.file_path
     }
@@ -51,16 +54,19 @@ impl List {
     }
 
     /// Returns the amount of open tasks in the list.
+    #[must_use]
     pub fn open_task_amount(&self) -> usize {
         self.open_tasks.len()
     }
 
     /// Returns the amount of done tasks in the list.
+    #[must_use]
     pub fn done_task_amount(&self) -> usize {
         self.done_tasks.len()
     }
 
     /// Returns the amount of tasks in the list.
+    #[must_use]
     pub fn task_amount(&self) -> usize {
         self.tasks.len()
     }
@@ -90,7 +96,7 @@ impl List {
     /// The `id` of the passed in `Task` is ignored and the supplied `id` is used.
     pub fn update_task(&mut self, task: Task, id: TaskID) -> AnansiResult<()> {
         if !self.is_id_used(id) {
-            return Err(AnansiError::InvalidID(format!("ID {} does not exist", id)));
+            return Err(AnansiError::InvalidID(format!("ID {id} does not exist")));
         }
         let task = task.with_id(id);
         if self.done_tasks.contains(&id) {
@@ -223,6 +229,7 @@ impl List {
     /// let task = list.get(1).unwrap();
     /// assert_eq!(task.to_string(), "Task 1");
     /// ```
+    #[must_use]
     pub fn get(&self, id: TaskID) -> Option<&Task> {
         self.tasks.get(&id)
     }
@@ -245,6 +252,7 @@ impl List {
     /// assert_eq!(sorted_tasks[0].to_string(), "(A) Task 2");
     /// assert_eq!(sorted_tasks[1].to_string(), "(B) Task 1");
     /// ```
+    #[must_use]
     pub fn sort(self, sort_by: SortBy) -> Vec<Task> {
         match sort_by {
             SortBy::Priority => self.sort_priority(),
@@ -255,7 +263,7 @@ impl List {
 
     fn sort_priority(self) -> Vec<Task> {
         let mut tasks = self.tasks();
-        tasks.sort_by(|a, b| a.prio().cmp(&b.prio()));
+        tasks.sort_by_key(super::task::Task::prio);
         let mut no_prio = Vec::new();
         let mut with_prio = Vec::new();
         for task in tasks {
@@ -271,7 +279,7 @@ impl List {
 
     fn sort_inception_date(self) -> Vec<Task> {
         let mut tasks = self.tasks();
-        tasks.sort_by(|a, b| a.inception_date().cmp(&b.inception_date()));
+        tasks.sort_by_key(super::task::Task::inception_date);
         let mut no_date = Vec::new();
         let mut with_date = Vec::new();
         for task in tasks {
@@ -287,7 +295,7 @@ impl List {
 
     fn sort_completion_date(self) -> Vec<Task> {
         let mut tasks = self.tasks();
-        tasks.sort_by(|a, b| a.completion_date().cmp(&b.completion_date()));
+        tasks.sort_by_key(super::task::Task::completion_date);
         let mut no_date = Vec::new();
         let mut with_date = Vec::new();
         for task in tasks {
@@ -312,6 +320,7 @@ impl List {
     /// let tasks = list.tasks();
     /// assert_eq!(tasks.len(), 2);
     /// ```
+    #[must_use]
     pub fn tasks(&self) -> Vec<Task> {
         let mut out = Vec::with_capacity(self.tasks.len());
         for task in self.tasks.values() {
@@ -331,6 +340,7 @@ impl List {
     /// let done_tasks = list.done();
     /// assert_eq!(done_tasks.len(), 1);
     /// ```
+    #[must_use]
     pub fn done(&self) -> Vec<Task> {
         self.done_tasks
             .iter()
@@ -349,6 +359,7 @@ impl List {
     /// let open_tasks = list.open();
     /// assert_eq!(open_tasks.len(), 1);
     /// ```
+    #[must_use]
     pub fn open(&self) -> Vec<Task> {
         self.open_tasks
             .iter()
@@ -373,7 +384,7 @@ impl List {
     pub fn save(&self) -> AnansiResult<()> {
         let serialised = serialise_list(self);
         match std::fs::write(&self.file_path, serialised) {
-            Ok(_) => Ok(()),
+            Ok(()) => Ok(()),
             Err(e) => Err(e.into()),
         }
     }
@@ -441,6 +452,7 @@ impl List {
     /// let filtered = list.by_prio_to_vec('a');
     /// assert_eq!(filtered.len(), 2);
     /// ```
+    #[must_use]
     pub fn by_prio_to_vec(&self, prio: char) -> Vec<Task> {
         let prio = prio.to_uppercase().take(1).next().unwrap();
         let mut filtered = Vec::new();
@@ -514,6 +526,7 @@ impl List {
     /// let filtered = list.by_text_to_vec("air");
     /// assert_eq!(filtered.len(), 3);
     /// ```
+    #[must_use]
     pub fn by_text_to_vec(&self, text: &str) -> Vec<Task> {
         let text = text.to_lowercase();
         let mut filtered = Vec::new();
@@ -674,7 +687,7 @@ impl List {
 pub fn sort_vec_task(to_sort: &mut Vec<Task>, sort_by: SortBy) {
     match sort_by {
         SortBy::Priority => {
-            to_sort.sort_by(|a, b| a.prio().cmp(&b.prio()));
+            to_sort.sort_by_key(super::task::Task::prio);
             let mut no_prio = Vec::new();
             let mut with_prio = Vec::new();
             let len = to_sort.len();
@@ -690,10 +703,10 @@ pub fn sort_vec_task(to_sort: &mut Vec<Task>, sort_by: SortBy) {
             for task in with_prio {
                 out.push(task.clone());
             }
-            *to_sort = out
+            *to_sort = out;
         }
         SortBy::InceptionDate => {
-            to_sort.sort_by(|a, b| a.inception_date().cmp(&b.inception_date()));
+            to_sort.sort_by_key(super::task::Task::inception_date);
             let mut no_date = Vec::new();
             let mut with_date = Vec::new();
             let len = to_sort.len();
@@ -709,10 +722,10 @@ pub fn sort_vec_task(to_sort: &mut Vec<Task>, sort_by: SortBy) {
             for task in with_date {
                 out.push(task.clone());
             }
-            *to_sort = out
+            *to_sort = out;
         }
         SortBy::CompletionDate => {
-            to_sort.sort_by(|a, b| a.completion_date().cmp(&b.completion_date()));
+            to_sort.sort_by_key(super::task::Task::completion_date);
             let mut no_date = Vec::new();
             let mut with_date = Vec::new();
             let len = to_sort.len();
@@ -728,7 +741,7 @@ pub fn sort_vec_task(to_sort: &mut Vec<Task>, sort_by: SortBy) {
             for task in with_date {
                 out.push(task.clone());
             }
-            *to_sort = out
+            *to_sort = out;
         }
     }
 }
@@ -737,15 +750,15 @@ pub fn sort_vec_task(to_sort: &mut Vec<Task>, sort_by: SortBy) {
 ///
 /// # Returns
 /// A vector of tasks matching the search string in their priority.
+#[must_use]
 pub fn search_vec_task_prio(to_search: &Vec<Task>, search: &str) -> Vec<Task> {
     let search = search.to_lowercase();
     let mut filtered = Vec::new();
     for task in to_search {
-        if let Some(prio) = task.prio() {
-            if &prio.to_lowercase().to_string() == search.as_str() {
+        if let Some(prio) = task.prio()
+            && prio.to_lowercase().to_string() == search.as_str() {
                 filtered.push(task.clone());
             }
-        }
     }
     filtered
 }
@@ -754,6 +767,7 @@ pub fn search_vec_task_prio(to_search: &Vec<Task>, search: &str) -> Vec<Task> {
 ///
 /// # Returns
 /// A vector of tasks matching the search string in their text.
+#[must_use]
 pub fn search_vec_task_text(to_search: &Vec<Task>, search: &str) -> Vec<Task> {
     let search = search.to_lowercase();
     let mut filtered = Vec::new();

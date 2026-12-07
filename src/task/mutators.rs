@@ -308,6 +308,7 @@ impl Task {
     /// assert_eq!(undone.completion_date(), "");
     /// ```
     ///
+    #[must_use]
     pub fn undone(&self) -> Self {
         let mut task = self.clone();
         if task.done {

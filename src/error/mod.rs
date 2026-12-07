@@ -13,14 +13,13 @@ pub enum AnansiError {
 impl fmt::Display for AnansiError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            AnansiError::Generic(msg) => write!(f, "{}", msg),
-            AnansiError::Io(err) => write!(f, "{}", err),
-            AnansiError::InvalidID(msg) => write!(f, "{}", msg),
+            AnansiError::Generic(msg) => write!(f, "{msg}"),
+            AnansiError::Io(err) => write!(f, "{err}"),
+            AnansiError::InvalidID(msg) => write!(f, "{msg}"),
             AnansiError::MissingCompletionDate(id) => {
                 write!(
                     f,
-                    "Missing completion date for task with ID {}. If a Task has a inception date set, the standard requires a completion date to be set as well.",
-                    id
+                    "Missing completion date for task with ID {id}. If a Task has a inception date set, the standard requires a completion date to be set as well."
                 )
             }
         }

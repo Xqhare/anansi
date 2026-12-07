@@ -46,7 +46,7 @@ pub fn deserialise_list<P: Into<PathBuf>, S: AsRef<str>>(path: P, contents: S) -
 
 pub fn serialise_list(list: &List) -> String {
     let mut output = String::new();
-    for (_, task) in list.tasks.iter() {
+    for task in list.tasks.values() {
         output.push_str(&task.to_string());
         output.push('\n');
     }

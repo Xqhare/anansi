@@ -7,9 +7,9 @@ pub enum SortBy {
     CompletionDate,
 }
 
-impl Into<String> for SortBy {
-    fn into(self) -> String {
-        match self {
+impl From<SortBy> for String {
+    fn from(val: SortBy) -> Self {
+        match val {
             SortBy::Priority => "Priority".to_string(),
             SortBy::InceptionDate => "Inception date".to_string(),
             SortBy::CompletionDate => "Completion date".to_string(),

@@ -13,6 +13,7 @@ use super::deserialise_date;
 ///
 /// Date considers the date '0000-00-00' to be invalid.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Default)]
 pub struct Date {
     year: u16,
     month: u8,
@@ -22,15 +23,6 @@ pub struct Date {
 // ---------------------------------------------------------------
 //                        Default implementation
 // ---------------------------------------------------------------
-impl Default for Date {
-    fn default() -> Self {
-        Date {
-            year: 0,
-            month: 0,
-            day: 0,
-        }
-    }
-}
 
 // ---------------------------------------------------------------
 //                        Parse implementation
@@ -63,6 +55,7 @@ impl Date {
     /// let date = anansi::Date::new(2022, 1, 1);
     /// assert_eq!(date, Date::from("2022-01-01"));
     /// ```
+    #[must_use]
     pub fn new(year: u16, month: u8, day: u8) -> Date {
         Date { year, month, day }
     }
@@ -78,6 +71,7 @@ impl Date {
     /// let date = anansi::Date::default();
     /// assert_eq!(date.format_date(), "");
     /// ```
+    #[must_use]
     pub fn format_date(&self) -> String {
         if self.year != 0 {
             format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
@@ -97,6 +91,7 @@ impl Date {
     /// let date = anansi::Date::default();
     /// assert_eq!(date.is_set(), false);
     /// ```
+    #[must_use]
     pub fn is_set(&self) -> bool {
         self.year != 0 && self.month != 0 && self.day != 0
     }

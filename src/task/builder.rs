@@ -8,7 +8,7 @@ pub fn deserialize_task<S: AsRef<str>>(input: S, id: usize) -> Task {
     let original_text = input.as_ref().to_string();
     let mut tokens: VecDeque<&str> = input.as_ref().split_whitespace().collect();
 
-    let done = if tokens[0] == "x" { true } else { false };
+    let done = tokens[0] == "x";
     if done {
         let _ = tokens.pop_front();
     }
