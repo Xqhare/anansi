@@ -756,9 +756,10 @@ pub fn search_vec_task_prio(to_search: &Vec<Task>, search: &str) -> Vec<Task> {
     let mut filtered = Vec::new();
     for task in to_search {
         if let Some(prio) = task.prio()
-            && prio.to_lowercase().to_string() == search.as_str() {
-                filtered.push(task.clone());
-            }
+            && prio.to_lowercase().to_string() == search.as_str()
+        {
+            filtered.push(task.clone());
+        }
     }
     filtered
 }
